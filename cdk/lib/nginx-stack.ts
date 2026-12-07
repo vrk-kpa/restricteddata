@@ -14,7 +14,7 @@ import {NginxStackProps} from "./nginx-stack-props";
 
 
 export class NginxStack extends Stack {
-  readonly nginxService: aws_ecs_patterns.ApplicationLoadBalancedFargateService;
+  readonly nginxService: aws_ecs.FargateService;
   constructor(scope: Construct, id: string, props: NginxStackProps) {
     super(scope, id, props);
 
@@ -95,7 +95,7 @@ export class NginxStack extends Stack {
     });
 
 
-    this.nginxService = new aws_ecs_patterns.ApplicationLoadBalancedFargateService(this, 'nginxService', {
+    this.nginxService = new aws_ecs.FargateService(this, 'nginxService', {
       cluster: props.cluster,
       serviceName: "nginx",
       cloudMapOptions: {
@@ -106,40 +106,23 @@ export class NginxStack extends Stack {
         container: nginxContainer,
         containerPort: 80,
       },
-      publicLoadBalancer: true,
-      protocol: aws_elasticloadbalancingv2.ApplicationProtocol.HTTPS,
-      certificate: props.certificate,
-      redirectHTTP: false,
       platformVersion: aws_ecs.FargatePlatformVersion.VERSION1_4,
       taskDefinition: nginxTaskDefinition,
       minHealthyPercent: 50,
       maxHealthyPercent: 200,
-      loadBalancer: props.loadBalancer,
-      openListener: false
     });
 
-    this.nginxService.listener.addCertificates("certificates", [props.newCertificate])
-
-    this.nginxService.listener.addAction("Redirect", {
-      action: aws_elasticloadbalancingv2.ListenerAction.redirect({
-        host: props.secondaryDomainName,
-        permanent: true
-      }),
-      conditions: [
-        aws_elasticloadbalancingv2.ListenerCondition.hostHeaders([props.domainName])
-      ],
-      priority: 10
+    props.listener.addTargets('NginxTarget', {
+      port: 80,
+      targets: [this.nginxService],
+      healthCheck: {
+        path: '/health',
+        healthyHttpCodes: '200'
+      },
+      deregistrationDelay: Duration.seconds(60)
     })
 
-
-    this.nginxService.targetGroup.configureHealthCheck({
-      path: '/health',
-      healthyHttpCodes: '200',
-    });
-
-    this.nginxService.targetGroup.setAttribute('deregistration_delay.timeout_seconds', '60');
-
-    const nginxServiceAsg = this.nginxService.service.autoScaleTaskCount({
+    const nginxServiceAsg = this.nginxService.autoScaleTaskCount({
       minCapacity: props.taskDef.taskMinCapacity,
       maxCapacity: props.taskDef.taskMaxCapacity,
     });
@@ -150,16 +133,6 @@ export class NginxStack extends Stack {
       scaleOutCooldown: Duration.seconds(60),
     });
 
-
-    const rootRecord = new aws_route53.ARecord(this, 'subDomainRecord', {
-      zone: props.zone,
-      target: aws_route53.RecordTarget.fromAlias(new aws_route53_targets.LoadBalancerTarget(props.loadBalancer))
-    })
-
-    const newRecord = new aws_route53.ARecord(this, 'newSubDomainRecord', {
-      zone: props.newZone,
-      target: aws_route53.RecordTarget.fromAlias(new aws_route53_targets.LoadBalancerTarget(props.loadBalancer))
-    })
   }
 }
 

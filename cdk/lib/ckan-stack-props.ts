@@ -13,7 +13,7 @@ export interface CkanStackProps extends EcsStackProps {
   ckanSysAdminSecret: aws_secretsmanager.ISecret,
   databaseSecurityGroup: aws_ec2.ISecurityGroup,
   solrService: aws_ecs.FargateService,
-  nginxService: aws_ecs_patterns.ApplicationLoadBalancedFargateService,
+  nginxService: aws_ecs.FargateService,
   cronTaskDef: EcsTaskDefinitionProps,
   analyticsEnabled: boolean,
   matomoSiteId: number | undefined,

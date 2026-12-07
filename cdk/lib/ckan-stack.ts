@@ -269,7 +269,7 @@ export class CkanStack extends Stack {
     ckanService.connections.allowTo(props.databaseSecurityGroup, aws_ec2.Port.tcp(5432), 'RDS connection (ckan)');
     ckanService.connections.allowTo(props.redisSecurityGroup, aws_ec2.Port.tcp(6379), 'Redis connection (ckan)');
     ckanService.connections.allowTo(props.solrService, aws_ec2.Port.tcp(8983), 'Solr connection (ckan)')
-    ckanService.connections.allowFrom(props.nginxService.service, aws_ec2.Port.tcp(5000), 'HTTP connection (ckan)' )
+    ckanService.connections.allowFrom(props.nginxService, aws_ec2.Port.tcp(5000), 'HTTP connection (ckan)' )
     ckanService.connections.allowTo(props.fileSystem!, aws_ec2.Port.tcp(2049), 'EFS connection (ckan)');
 
     const ckanServiceAsg = ckanService.autoScaleTaskCount({
