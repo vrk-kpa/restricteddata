@@ -4,6 +4,7 @@ registries:
     type: npm-registry
     url: https://npm.fontawesome.com
     token: "${{secrets.NPM_TOKEN}}"
+    scope: "@fortawesome"
 
 updates:
 - package-ecosystem: pip
@@ -35,20 +36,27 @@ updates:
     interval: daily
     time: "03:00"
   open-pull-requests-limit: 10
+
 - package-ecosystem: npm
   directory: "/"
+  cooldown:
+    default-days: 7
   schedule:
-    interval: daily
+    interval: "monthly"
     time: "03:00"
   open-pull-requests-limit: 10
   registries:
   - npm-registry-npm-fontawesome-com
+
 - package-ecosystem: npm
   directory: "/cdk/"
+  cooldown:
+    default-days: 7
   schedule:
-    interval: daily
+    interval: "monthly"
     time: "03:00"
   open-pull-requests-limit: 10
+
 - package-ecosystem: "github-actions"
   directory: "/"
   schedule:
