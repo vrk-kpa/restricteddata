@@ -1,6 +1,7 @@
 import {
   aws_certificatemanager as acm,
-  aws_ec2, aws_elasticloadbalancingv2,
+  aws_ec2,
+  aws_elasticloadbalancingv2,
   aws_route53,
   aws_route53_targets,
   aws_s3,
@@ -11,7 +12,8 @@ import {Construct} from "constructs";
 import {
   ApplicationListener,
   ApplicationLoadBalancer,
-  ApplicationProtocol
+  ApplicationProtocol,
+  SslPolicy
 } from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import {BucketEncryption} from "aws-cdk-lib/aws-s3";
 import {LoadBalancerStackProps} from "./load-balancer-stack-props";
@@ -75,7 +77,8 @@ export class LoadBalancerStack extends Stack {
     this.listener = this.loadBalancer.addListener('Listener', {
       port: 443,
       open: true,
-      certificates: [certificate, newCertificate]
+      certificates: [certificate, newCertificate],
+      sslPolicy: SslPolicy.TLS13_12_PQ
     })
 
     this.listener.addAction("Redirect", {
