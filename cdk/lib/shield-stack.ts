@@ -178,7 +178,7 @@ export class ShieldStack extends Stack {
     ]
 
     const RuleGroupSchema = z.array(
-      z.object(
+      z.strictObject(
         {
           groupName: z.string(),
           vendorName: z.string(),
@@ -189,7 +189,7 @@ export class ShieldStack extends Stack {
           ruleActionOverrideChallenges: z.array(z.string()).default([]),
           enableRequestSampling: z.boolean()
         }
-      ).strict()
+      )
     )
 
 
