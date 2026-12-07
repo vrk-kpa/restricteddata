@@ -10,7 +10,6 @@ import {LambdaStack} from "../lib/lambda-stack"
 import {LoadBalancerStack} from "../lib/load-balancer-stack";
 import {SubDomainStack} from "../lib/sub-domain-stack";
 import {BackupStack} from "../lib/backup-stack";
-import {CertificateStack} from "../lib/certificate-stack";
 import {EnvProps, parseEnv} from "../lib/env-props";
 import {EcsClusterStack} from "../lib/ecs-cluster-stack";
 import {NginxStack} from "../lib/nginx-stack";
@@ -141,14 +140,7 @@ const DatabaseStackDev = new DatabaseStack(app, 'DatabaseStack-dev', {
   snapshotIdentifier: 'pre-subnet-reduction'
 })
 
-const LoadBalancerStackDev = new LoadBalancerStack(app, 'LoadBalancerStack-dev', {
-  env: {
-    account: devStackProps.account,
-    region: devStackProps.region
-  },
-  environment: devStackProps.environment,
-  vpc: VpcStackDev.vpc
-})
+
 
 const LambdaStackDev = new LambdaStack(app, 'LambdaStack-dev', {
   env: {
@@ -170,6 +162,18 @@ const SubDomainStackDev = new SubDomainStack(app, 'SubDomainStack-dev', {
   subDomainName: "dev"
 })
 
+const LoadBalancerStackDev = new LoadBalancerStack(app, 'LoadBalancerStack-dev', {
+  env: {
+    account: devStackProps.account,
+    region: devStackProps.region
+  },
+  environment: devStackProps.environment,
+  vpc: VpcStackDev.vpc,
+  zone: SubDomainStackDev.subZone,
+  newZone: SubDomainStackDev.newSubZone,
+  domainName: devStackProps.domainName,
+})
+
 const DnssecKeyStackDev = new DnssecKeyStack(app, 'DnssecKeyStack-dev', {
   env: {
     account: devStackProps.account,
@@ -185,15 +189,6 @@ const DnssecStackDev = new DnssecStack(app, 'DnssecStack-dev', {
   },
   zones: [SubDomainStackDev.subZone,SubDomainStackDev.newSubZone],
   keyAlias: devStackProps.dnssecKeyAlias
-})
-
-const CertificateStackDev = new CertificateStack(app, 'CertificateStack-dev', {
-  env: {
-    account: devStackProps.account,
-    region: devStackProps.region,
-  },
-  zone: SubDomainStackDev.subZone,
-  newZone: SubDomainStackDev.newSubZone
 })
 
 const EcsClusterStackDev = new EcsClusterStack(app, 'EcsClusterStack-dev', {
@@ -233,8 +228,6 @@ const NginxStackDev = new NginxStack(app, 'NginxStack-dev', {
   environment: devStackProps.environment,
   vpc: VpcStackDev.vpc,
   allowRobots: "false",
-  certificate: CertificateStackDev.certificate,
-  newCertificate: CertificateStackDev.newCertificate,
   cluster: EcsClusterStackDev.cluster,
   namespace: EcsClusterStackDev.namespace,
   domainName: devStackProps.domainName,
@@ -242,8 +235,7 @@ const NginxStackDev = new NginxStack(app, 'NginxStack-dev', {
   secondaryDomainName: devStackProps.secondaryDomainName,
   secondaryFqdn: devStackProps.secondaryFqdn,
   loadBalancer: LoadBalancerStackDev.loadBalancer,
-  zone: SubDomainStackDev.subZone,
-  newZone: SubDomainStackDev.newSubZone,
+  listener: LoadBalancerStackDev.listener,
   taskDef: {
     taskCpu: 256,
     taskMem: 512,
@@ -402,7 +394,10 @@ const LoadBalancerStackProd = new LoadBalancerStack(app, 'LoadBalancerStack-prod
     region: prodStackProps.region
   },
   environment: prodStackProps.environment,
-  vpc: VpcStackProd.vpc
+  vpc: VpcStackProd.vpc,
+  zone: DomainStackProd.publicZone,
+  newZone: DomainStackProd.newPublicZone,
+  domainName: prodStackProps.domainName,
 })
 
 const LambdaStackProd = new LambdaStack(app, 'LambdaStack-prod', {
@@ -415,16 +410,6 @@ const LambdaStackProd = new LambdaStack(app, 'LambdaStack-prod', {
   ckanAdminCredentials: DatabaseStackProd.ckanAdminCredentials,
   vpc: VpcStackProd.vpc,
 })
-
-const CertificateStackProd = new CertificateStack(app, 'CertificateStack-prod', {
-  env: {
-    account: prodStackProps.account,
-    region: prodStackProps.region,
-  },
-  zone: DomainStackProd.publicZone,
-  newZone: DomainStackProd.newPublicZone
-})
-
 
 const EcsClusterStackProd = new EcsClusterStack(app, 'EcsClusterStack-prod', {
   env: {
@@ -463,8 +448,6 @@ const NginxStackProd = new NginxStack(app, 'NginxStack-prod', {
   environment: prodStackProps.environment,
   vpc: VpcStackProd.vpc,
   allowRobots: "false",
-  certificate: CertificateStackProd.certificate,
-  newCertificate: CertificateStackProd.newCertificate,
   cluster: EcsClusterStackProd.cluster,
   namespace: EcsClusterStackProd.namespace,
   domainName: prodStackProps.domainName,
@@ -472,8 +455,7 @@ const NginxStackProd = new NginxStack(app, 'NginxStack-prod', {
   secondaryDomainName: prodStackProps.secondaryDomainName,
   secondaryFqdn: prodStackProps.secondaryFqdn,
   loadBalancer: LoadBalancerStackProd.loadBalancer,
-  zone: DomainStackProd.publicZone,
-  newZone: DomainStackProd.newPublicZone,
+  listener: LoadBalancerStackProd.listener,
   taskDef: {
     taskCpu: 256,
     taskMem: 512,
