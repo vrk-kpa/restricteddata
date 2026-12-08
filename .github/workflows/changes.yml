@@ -37,7 +37,7 @@ jobs:
         with:
           submodules: true
           fetch-depth: 0
-      - uses: nrwl/nx-set-shas@ve602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         id: last_successful_commit
         with:
           main-branch-name: 'main'
