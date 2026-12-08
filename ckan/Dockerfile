@@ -4,7 +4,7 @@ ARG SECRET_NPMRC
 #
 # Add common configuration to base image
 #
-FROM public.ecr.aws/docker/library/python:3.14.4-alpine3.23 AS configured_base
+FROM public.ecr.aws/docker/library/python:3.15.2-alpine3.23 AS configured_base
 
 ENV APP_DIR=/srv/app
 ENV SRC_DIR=${APP_DIR}/src
