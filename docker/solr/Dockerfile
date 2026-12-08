@@ -1,4 +1,4 @@
-FROM solr:9.8.1
+FROM solr:10.1.0
 
 # switch from solr to root user
 USER root
