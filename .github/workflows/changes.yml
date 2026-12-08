@@ -33,11 +33,11 @@ jobs:
       assets: ${{ steps.filter.outputs.assets }}
       robot: ${{ steps.filter.outputs.robot }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           fetch-depth: 0
-      - uses: nrwl/nx-set-shas@v5
+      - uses: nrwl/nx-set-shas@ve602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         id: last_successful_commit
         with:
           main-branch-name: 'main'
